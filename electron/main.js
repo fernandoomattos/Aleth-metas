@@ -45,7 +45,7 @@ function criarJanela() {
     minWidth: 900,
     minHeight: 600,
     title: "Aleth Metas",
-    icon: path.join(__dirname, "icon.png"),
+    icon: path.join(__dirname, "icon.ico"),
     backgroundColor: "#0b1020",
     autoHideMenuBar: true,
     webPreferences: {

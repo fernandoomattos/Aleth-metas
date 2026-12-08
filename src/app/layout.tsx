@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 export const metadata: Metadata = {
   title: "Aleth Metas — Controle Comercial",
   description: "Controle de pedidos, faturamentos, metas, orçamentos e comissões Sanpack.",
-  icons: { icon: "/logo.jpg" },
+  icons: { icon: "/icon.png", apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
