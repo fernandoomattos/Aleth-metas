@@ -6,6 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 
 type Sessao = { nome: string; papel: string } | null;
 
+type Licenca = { emAtraso: boolean; bloqueado: boolean; diasParaBloqueio: number } | null;
+
 const abas = [
   { href: "/", rotulo: "📊 Painel de desempenho" },
   { href: "/pedidos", rotulo: "📦 Pedidos" },
@@ -26,6 +28,7 @@ export default function MenuLateral() {
   const [fazendoBackup, setFazendoBackup] = useState(false);
   const [lembrete, setLembrete] = useState(false);
   const [textoLembrete, setTextoLembrete] = useState("");
+  const [licenca, setLicenca] = useState<Licenca>(null);
   const lembreteAtivo = useRef(false);
 
   const caminho = usePathname();
@@ -43,7 +46,22 @@ export default function MenuLateral() {
       .then((r) => (r.ok ? r.json() : null))
       .then(setSessao)
       .catch(() => setSessao(null));
-  }, []);
+    function verificarLicenca() {
+      fetch("/api/licenca/status")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((dados) => {
+          if (!dados) return;
+          setLicenca(dados);
+          if (dados.bloqueado && caminho !== "/bloqueado") {
+            window.location.href = "/bloqueado";
+          }
+        })
+        .catch(() => null);
+    }
+    verificarLicenca();
+    const timer = setInterval(verificarLicenca, 10 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, [caminho]);
 
   useEffect(() => {
     if (!sessao) return;
@@ -126,6 +144,12 @@ export default function MenuLateral() {
         <img src="/logo.jpg" alt="Aleth Metas" className="logo-img" />
         <div className="logo-sub">Meu Comercial | Sanpack</div>
       </div>
+      {licenca?.emAtraso && !licenca?.bloqueado && (
+        <Link href="/bloqueado" className="aviso-licenca">
+          ⚠️ Mensalidade pendente — bloqueio em {licenca.diasParaBloqueio} dia(s). Clique para
+          regularizar.
+        </Link>
+      )}
       {abas.map((a) => (
         <Link key={a.href} href={a.href} className={caminho === a.href ? "ativo" : undefined}>
           {a.rotulo}

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { chavePedido, parseDataBR } from "@/lib/parse-utils";
+import { respostaSeBloqueado } from "@/lib/licenca";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,8 @@ type LinhaConfirmada = {
 };
 
 export async function POST(req: NextRequest) {
+  const licencaSuspensa = await respostaSeBloqueado();
+  if (licencaSuspensa) return licencaSuspensa;
   const body = await req.json();
   const linhas: LinhaConfirmada[] = body.linhas ?? [];
   const arquivoNome: string = body.arquivo || "relatório";

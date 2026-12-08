@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { parseDataBR } from "@/lib/parse-utils";
+import { respostaSeBloqueado } from "@/lib/licenca";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  const licencaSuspensa = await respostaSeBloqueado();
+  if (licencaSuspensa) return licencaSuspensa;
   const sp = req.nextUrl.searchParams;
   const empresa = sp.get("empresa")?.trim();
   const status = sp.get("status")?.trim();
@@ -26,6 +29,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const licencaSuspensa = await respostaSeBloqueado();
+  if (licencaSuspensa) return licencaSuspensa;
   const body = await req.json();
   if (!body.empresa || !body.numeroProposta) {
     return NextResponse.json(

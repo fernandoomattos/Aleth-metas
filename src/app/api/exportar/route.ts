@@ -3,6 +3,7 @@ import * as XLSX from "xlsx";
 import { prisma } from "@/lib/db";
 import { calcularResumoMes, competenciaPedido, mesDeData } from "@/lib/indicadores";
 import { mesAtual, LABEL_PEDIDO, LABEL_ORCAMENTO } from "@/lib/format";
+import { respostaSeBloqueado } from "@/lib/licenca";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,8 @@ function dataTexto(d: Date | null): string {
 }
 
 export async function GET(req: NextRequest) {
+  const licencaSuspensa = await respostaSeBloqueado();
+  if (licencaSuspensa) return licencaSuspensa;
   const mes = req.nextUrl.searchParams.get("mes") || mesAtual();
   const { resumo } = await calcularResumoMes(mes);
 

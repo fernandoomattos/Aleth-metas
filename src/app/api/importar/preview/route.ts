@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { extrairLinhas, marcarDuplicados } from "@/lib/importador";
+import { respostaSeBloqueado } from "@/lib/licenca";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
+  const licencaSuspensa = await respostaSeBloqueado();
+  if (licencaSuspensa) return licencaSuspensa;
   const form = await req.formData();
   const arquivo = form.get("arquivo");
   if (!(arquivo instanceof File)) {

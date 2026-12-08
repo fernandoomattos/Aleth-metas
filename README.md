@@ -38,11 +38,22 @@ O sistema abre em uma **tela de login**. Dois usuários já vêm prontos:
 - **Lembrete diário às 17:15**: o sistema mostra uma notificação no canto da tela, com botão para fazer o backup na hora.
 - Para restaurar: feche o sistema, renomeie o arquivo `bkp-....db` desejado para `aleth-metas.db` (guarde o anterior) e abra novamente.
 
-## Guia de instalação em PDF
+## Guia de instalação, manual e proposta comercial em PDF
 
-O passo a passo completo, com os **links diretos de download**, está em
-[`instalador/Guia-de-Instalacao-Aleth-MetaControl.pdf`](instalador/Guia-de-Instalacao-Aleth-MetaControl.pdf)
-dentro do repositório — pronto para enviar ao cliente.
+- **Guia de instalação** (com links diretos de download):
+  [`instalador/Guia-de-Instalacao-Aleth-MetaControl.pdf`](instalador/Guia-de-Instalacao-Aleth-MetaControl.pdf)
+- **Manual de uso para clientes** (todas as telas, passo a passo):
+  [`Manual-de-Uso-Aleth-MetaControl.pdf`](Manual-de-Uso-Aleth-MetaControl.pdf)
+- **Proposta comercial** (planos mensal e anual com valores sugeridos):
+  [`Proposta-Comercial-Aleth-MetaControl.pdf`](Proposta-Comercial-Aleth-MetaControl.pdf)
+
+## Mensalidade e licença de uso
+
+- A licença **vence no dia 10 de cada mês**.
+- Sem pagamento, o sistema segue liberado por **5 dias** (até o dia 15) com um **aviso amarelo** no menu; depois disso fica **bloqueado** (tela de cadeado).
+- A **tela de login nunca é bloqueada**; após o login, se houver bloqueio, o usuário vê a tela informativa com botão de contato.
+- A liberação é feita **dentro do próprio sistema**, exclusivamente pelo usuário **Suporte** (botão “Liberar uso do sistema” na tela de bloqueio), sem perder nenhum dado.
+- **Contato com o suporte: estritamente via WhatsApp +55 48 99196-957 — Mattos Tech** • Instagram [@mattostech.tb](https://instagram.com/mattostech.tb).
 
 ## Consulta SQL (perfil Suporte)
 

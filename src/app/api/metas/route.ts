@@ -2,10 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { garantirFaixasPadrao, metaDoMes, salvarMeta } from "@/lib/comissao";
 import { mesAtual } from "@/lib/format";
+import { respostaSeBloqueado } from "@/lib/licenca";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  const licencaSuspensa = await respostaSeBloqueado();
+  if (licencaSuspensa) return licencaSuspensa;
   const mes = req.nextUrl.searchParams.get("mes") || mesAtual();
   const metaCaixas = await metaDoMes(mes);
   const meta = await prisma.meta.findUnique({ where: { mes } });
@@ -14,6 +17,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
+  const licencaSuspensa = await respostaSeBloqueado();
+  if (licencaSuspensa) return licencaSuspensa;
   const body = await req.json();
   const mes = body.mes || mesAtual();
 

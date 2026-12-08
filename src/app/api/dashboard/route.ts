@@ -2,10 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { calcularResumoMes } from "@/lib/indicadores";
 import { mesAtual } from "@/lib/format";
 import { simularComissao } from "@/lib/comissao";
+import { respostaSeBloqueado } from "@/lib/licenca";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  const licencaSuspensa = await respostaSeBloqueado();
+  if (licencaSuspensa) return licencaSuspensa;
   const mes = req.nextUrl.searchParams.get("mes") || mesAtual();
   const { resumo, faixas } = await calcularResumoMes(mes);
 

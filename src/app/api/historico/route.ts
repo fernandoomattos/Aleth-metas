@@ -2,10 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { calcularResumoMes, mesDeData, competenciaPedido } from "@/lib/indicadores";
 import { mesAtual } from "@/lib/format";
+import { respostaSeBloqueado } from "@/lib/licenca";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  const licencaSuspensa = await respostaSeBloqueado();
+  if (licencaSuspensa) return licencaSuspensa;
   const sp = req.nextUrl.searchParams;
   const mesParam = sp.get("mes");
 

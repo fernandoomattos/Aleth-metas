@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { parseDataBR } from "@/lib/parse-utils";
+import { respostaSeBloqueado } from "@/lib/licenca";
 
 export const dynamic = "force-dynamic";
 
 type Params = { params: { id: string } };
 
 export async function PUT(req: NextRequest, { params }: Params) {
+  const licencaSuspensa = await respostaSeBloqueado();
+  if (licencaSuspensa) return licencaSuspensa;
   const id = Number(params.id);
   const atual = await prisma.orcamento.findUnique({ where: { id } });
   if (!atual) return NextResponse.json({ erro: "Orçamento não encontrado." }, { status: 404 });
@@ -41,6 +44,8 @@ export async function PUT(req: NextRequest, { params }: Params) {
 }
 
 export async function DELETE(_req: NextRequest, { params }: Params) {
+  const licencaSuspensa = await respostaSeBloqueado();
+  if (licencaSuspensa) return licencaSuspensa;
   const id = Number(params.id);
   await prisma.orcamento.delete({ where: { id } }).catch(() => null);
   return NextResponse.json({ ok: true });

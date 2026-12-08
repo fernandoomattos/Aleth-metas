@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { prisma } from "@/lib/db";
+import { licencaBloqueada } from "@/lib/licenca";
 
 export const COOKIE_SESSAO = "aleth_sessao";
 const DURACAO_SESSAO_MS = 1000 * 60 * 60 * 24 * 30;
@@ -77,14 +78,20 @@ export async function usuarioDoToken(token: string | undefined | null): Promise<
   }
 }
 
-export async function usuarioDaRequisicao(req: Request): Promise<UsuarioSessao | null> {
+export async function usuarioDaRequisicao(
+  req: Request,
+  opcoes: { ignorarLicenca?: boolean } = {}
+): Promise<UsuarioSessao | null> {
   const cookie = req.headers.get("cookie") ?? "";
   const encontrado = cookie
     .split(";")
     .map((parte) => parte.trim())
     .find((parte) => parte.startsWith(`${COOKIE_SESSAO}=`));
   if (!encontrado) return null;
-  return usuarioDoToken(decodeURIComponent(encontrado.split("=").slice(1).join("=")));
+  const usuario = await usuarioDoToken(decodeURIComponent(encontrado.split("=").slice(1).join("=")));
+  if (!usuario) return null;
+  if (!opcoes.ignorarLicenca && (await licencaBloqueada())) return null;
+  return usuario;
 }
 
 export async function autenticar(nome: string, senha: string): Promise<UsuarioSessao | null> {
