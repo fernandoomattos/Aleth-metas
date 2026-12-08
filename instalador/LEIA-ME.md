@@ -27,7 +27,9 @@ o programa é substituído e **seus dados são migrados automaticamente**.
 | Usuário | Senha | Perfil |
 |---|---|---|
 | `Admin` | `1234` | Administrador — acesso total + tela de cadastro de usuários |
-| `Suporte` | `201722` | Suporte — acesso total + tela de consulta SQL no banco (não aparece para o cliente) |
+
+Há ainda um usuário de manutenção exclusivo da equipe Mattos Tech (oculto do
+cliente), usado para suporte e atualizações.
 
 O banco de dados fica em `%APPDATA%\Aleth MetaControll\aleth-metas.db`
 (criptografado, ligado à máquina; copie pelo botão "Fazer backup" do sistema).
