@@ -4,6 +4,8 @@ Aplicativo de mesa para acompanhar pedidos, faturamentos, caixas vendidas, valor
 
 Identidade visual: logo **Aleth** aplicada no menu lateral, favicon e ícone da janela do aplicativo.
 
+Desenvolvido por **Mattos Tech** — *Tecnologia que resolve* (crédito no rodapé do menu lateral).
+
 ## Como usar no dia a dia
 
 1. Abra a pasta do sistema.

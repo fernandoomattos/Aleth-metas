@@ -37,7 +37,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 {a.rotulo}
               </Link>
             ))}
-            <div className="rodape">Sistema de controle comercial</div>
+            <div className="rodape">
+              <span>Desenvolvido por</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/desenvolvido-por.jpg" alt="Mattos Tech — Tecnologia que resolve" />
+            </div>
           </nav>
           <main className="conteudo">{children}</main>
         </div>
