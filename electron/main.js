@@ -1,19 +1,22 @@
-const { app, BrowserWindow, Menu } = require("electron");
+const { app, BrowserWindow, Menu, dialog } = require("electron");
 const { spawn } = require("child_process");
 const path = require("path");
 const fs = require("fs");
 
 const PORTA = 4173;
 const URL_LOCAL = `http://127.0.0.1:${PORTA}`;
-const raizProjeto = app.isPackaged
-  ? path.join(process.resourcesPath, "app")
-  : path.join(__dirname, "..");
+const raizProjeto = path.join(__dirname, "..");
 
 let servidor = null;
 let janela = null;
 
 function executarNode(scriptRelativo, args, aoSair, envExtra) {
-  const env = { ...process.env, NODE_ENV: "production", ELECTRON_RUN_AS_NODE: "1", ...envExtra };
+  const env = {
+    ...process.env,
+    NODE_ENV: "production",
+    ELECTRON_RUN_AS_NODE: "1",
+    ...envExtra,
+  };
   const script = path.join(raizProjeto, "node_modules", scriptRelativo);
   const processo = spawn(process.execPath, [script, ...args], {
     cwd: raizProjeto,
@@ -46,7 +49,7 @@ function criarJanela() {
     minHeight: 600,
     title: "Aleth Metas",
     icon: path.join(__dirname, "icon.ico"),
-    backgroundColor: "#0b1020",
+    backgroundColor: "#1e1b4b",
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,
@@ -65,18 +68,30 @@ function criarJanela() {
 }
 
 async function iniciar() {
-  const caminhoBanco = path.join(raizProjeto, "prisma", "dev.db");
-  if (!fs.existsSync(caminhoBanco)) {
-    await new Promise((resolve) => {
-      executarNode("prisma/build/index.js", ["db", "push", "--skip-generate"], resolve);
-    });
+  let envBanco;
+
+  if (app.isPackaged) {
+    const pastaDados = app.getPath("userData");
+    const caminhoBanco = path.join(pastaDados, "aleth-metas.db");
+    if (!fs.existsSync(caminhoBanco)) {
+      const modelo = path.join(raizProjeto, "prisma", "dev.db");
+      fs.mkdirSync(pastaDados, { recursive: true });
+      fs.copyFileSync(modelo, caminhoBanco);
+    }
+    envBanco = { DATABASE_URL: `file:${caminhoBanco.replace(/\\/g, "/")}` };
+  } else {
+    const caminhoBanco = path.join(raizProjeto, "prisma", "dev.db");
+    if (!fs.existsSync(caminhoBanco)) {
+      await new Promise((resolve) => {
+        executarNode("prisma/build/index.js", ["db", "push", "--skip-generate"], resolve);
+      });
+    }
   }
 
-  servidor = executarNode("next/dist/bin/next", ["start", "-p", String(PORTA), "-H", "127.0.0.1"]);
+  servidor = executarNode("next/dist/bin/next", ["start", "-p", String(PORTA), "-H", "127.0.0.1"], null, envBanco);
 
   const ok = await aguardarServidor();
   if (!ok) {
-    const { dialog } = require("electron");
     dialog.showErrorBox(
       "Aleth Metas",
       `Não foi possível iniciar o sistema localmente na porta ${PORTA}.\n\nVerifique se outra instância já não está aberta e tente novamente.`

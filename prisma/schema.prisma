@@ -61,6 +61,14 @@ model Importacao {
   pedidosIgnorados  Int      @default(0)
 }
 
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nome      String   @unique
+  senhaHash String
+  papel     String   @default("ADMIN") // ADMIN | SUPORTE
+  criadoEm  DateTime @default(now())
+}
+
 model Config {
   chave   String @id
   valor   String

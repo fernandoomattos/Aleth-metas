@@ -6,11 +6,45 @@ Identidade visual: logo **Aleth** aplicada no menu lateral, favicon e ícone da 
 
 Desenvolvido por **Mattos Tech** — *Tecnologia que resolve* (crédito no rodapé do menu lateral).
 
-## Como usar no dia a dia
+## Instalação no Windows (instalador)
+
+Baixe o arquivo **`Aleth-MetaControl-Install.exe`** na aba de **Releases** do repositório e dê dois cliques:
+
+1. O instalador copia todo o sistema para `%LOCALAPPDATA%\Programs\AlethMetaControl`;
+2. Cria atalho na **área de trabalho** e no menu iniciar;
+3. Abre o sistema automaticamente ao terminar.
+
+Nada mais precisa ser configurado. O banco de dados do aplicativo instalado fica em `%APPDATA%\Aleth MetaControl\aleth-metas.db` — copie esse arquivo para fazer backup. Para desinstalar, use o atalho **Desinstalar Aleth MetaControl** no menu iniciar.
+
+## Usuários e acesso
+
+O sistema abre em uma **tela de login**. Dois usuários já vêm prontos:
+
+| Usuário | Senha | Perfil |
+|---|---|---|
+| `Admin` | `1234` | Administrador — acesso total + tela **👥 Usuários** |
+| `Suporte` | `201722` | Suporte — acesso total + tela **🛠️ Consulta SQL** |
+
+- Senhas de novos usuários devem ter **de 4 a 8 caracteres**, sem exigência de letras ou caracteres especiais (pode ser só números).
+- O **Admin** cadastra, troca senhas e remove usuários na aba **Usuários**.
+- Use o botão **Sair** no menu lateral para trocar de usuário.
+
+## Consulta SQL (perfil Suporte)
+
+O usuário **Suporte** tem uma tela extra de **consulta e alteração direta no banco de dados**:
+
+- Comandos de leitura (`SELECT`, `PRAGMA`, `EXPLAIN`) mostram o resultado em tabela;
+- Comandos de alteração (`INSERT`, `UPDATE`, `DELETE`, `CREATE`, etc.) informam quantos registros foram afetados;
+- Erros de SQL são exibidos com a mensagem completa para facilitar o diagnóstico;
+- O restante dos perfis não vê nem acessa essa tela (bloqueado também nas APIs).
+
+Use com cuidado: comandos de alteração mexem direto nos registros, sem confirmação.
+
+## Como usar no dia a dia (modo desenvolvimento)
 
 1. Abra a pasta do sistema.
 2. Dê dois cliques em **`iniciar-windows.bat`** (Windows) ou execute `./iniciar-linux-mac.sh` (Linux/Mac).
-3. A janela do **Sanpack Comercial** abre como um programa comum. Na primeira vez ele instala as dependências e prepara o banco automaticamente.
+3. A janela do **Aleth Metas** abre como um programa comum. Na primeira vez ele instala as dependências e prepara o banco automaticamente.
 
 Na primeira execução o Electron será baixado automaticamente (parte da instalação normal). O banco de dados fica em `prisma/dev.db` — copie esse arquivo para fazer backup.
 
@@ -23,6 +57,7 @@ Na primeira execução o Electron será baixado automaticamente (parte da instal
 - **Orçamentos**: propostas com status (enviado, aguardando, aprovado, convertido, perdido), totais e taxa de conversão.
 - **Importação**: relatório diário da Sanpack em **PDF**, com tela de conferência e bloqueio automático de pedidos duplicados.
 - **Histórico & Relatórios**: resumo mês a mês, relatório mensal e exportação para Excel.
+- **Login e usuários**: tela de entrada com perfis Administrador e Suporte, cadastro de usuários pelo Admin e console SQL para o Suporte.
 
 ## Importação do relatório diário da Sanpack (PDF)
 
