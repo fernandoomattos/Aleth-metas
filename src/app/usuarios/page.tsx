@@ -88,7 +88,6 @@ export default function UsuariosPage() {
             <label>Perfil
               <select value={form.papel} onChange={(e) => setForm({ ...form, papel: e.target.value })}>
                 <option value="ADMIN">Admin — opera o sistema e gerencia usuários</option>
-                <option value="SUPORTE">Suporte — inclui o console SQL</option>
               </select>
             </label>
           </div>

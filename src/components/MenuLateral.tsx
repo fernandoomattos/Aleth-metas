@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -16,12 +16,27 @@ const abas = [
   { href: "/historico", rotulo: "🗂️ Relatórios mensais" },
 ];
 
+const HORA_LEMBRETE = 17 * 60 + 15;
+
 export default function MenuLateral() {
   const [sessao, setSessao] = useState<Sessao>(null);
   const [atualizando, setAtualizando] = useState(false);
   const [mensagemAtualizacao, setMensagemAtualizacao] = useState("");
+  const [mensagemBackup, setMensagemBackup] = useState("");
+  const [fazendoBackup, setFazendoBackup] = useState(false);
+  const [lembrete, setLembrete] = useState(false);
+  const [textoLembrete, setTextoLembrete] = useState("");
+  const lembreteAtivo = useRef(false);
+
   const caminho = usePathname();
   const router = useRouter();
+
+  const fazerBackup = useCallback(async (): Promise<string> => {
+    const resposta = await fetch("/api/backup", { method: "POST" });
+    const dados = await resposta.json().catch(() => ({}));
+    if (resposta.ok && dados.ok) return String(dados.mensagem ?? "Backup criado!");
+    return String(dados.erro ?? "Não foi possível criar o backup.");
+  }, []);
 
   useEffect(() => {
     fetch("/api/auth/sessao")
@@ -29,6 +44,32 @@ export default function MenuLateral() {
       .then(setSessao)
       .catch(() => setSessao(null));
   }, []);
+
+  useEffect(() => {
+    if (!sessao) return;
+    function verificar() {
+      if (lembreteAtivo.current) return;
+      const agora = new Date();
+      const minutos = agora.getHours() * 60 + agora.getMinutes();
+      if (minutos < HORA_LEMBRETE) return;
+      const dia = agora.toISOString().slice(0, 10);
+      const chave = `aleth-lembrete-backup-${dia}`;
+      try {
+        if (localStorage.getItem(chave)) return;
+        localStorage.setItem(chave, "1");
+      } catch {
+        return;
+      }
+      lembreteAtivo.current = true;
+      setTextoLembrete(
+        `São ${agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} — hora do backup de hoje!`
+      );
+      setLembrete(true);
+    }
+    verificar();
+    const timer = setInterval(verificar, 30 * 1000);
+    return () => clearInterval(timer);
+  }, [sessao]);
 
   async function sair() {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
@@ -52,6 +93,29 @@ export default function MenuLateral() {
     } catch {
       setMensagemAtualizacao("Falha de conexão ao buscar a atualização.");
       setAtualizando(false);
+    }
+  }
+
+  async function backupPeloMenu() {
+    if (fazendoBackup) return;
+    setFazendoBackup(true);
+    setMensagemBackup("Criando backup...");
+    try {
+      setMensagemBackup(await fazerBackup());
+    } finally {
+      setFazendoBackup(false);
+    }
+  }
+
+  async function backupPeloLembrete() {
+    setTextoLembrete("Criando backup...");
+    try {
+      const mensagem = await fazerBackup();
+      setTextoLembrete(mensagem);
+      setTimeout(() => setLembrete(false), 4000);
+    } catch {
+      setTextoLembrete("Não foi possível criar o backup agora.");
+      setTimeout(() => setLembrete(false), 4000);
     }
   }
 
@@ -88,6 +152,14 @@ export default function MenuLateral() {
         </Link>
       )}
       {sessao && (
+        <div className="area-backup">
+          <button className="botao secundario pequeno" onClick={backupPeloMenu} disabled={fazendoBackup}>
+            💾 Fazer backup
+          </button>
+          {mensagemBackup && <div className="msg-atualizacao">{mensagemBackup}</div>}
+        </div>
+      )}
+      {sessao && (
         <div className="usuario-logado">
           <div className="usuario-nome">{sessao.nome}</div>
           <button className="botao secundario pequeno" onClick={sair}>
@@ -100,6 +172,26 @@ export default function MenuLateral() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/desenvolvido-por.jpg" alt="Mattos Tech — Tecnologia que resolve" />
       </div>
+      {lembrete && (
+        <div className="toast-lembrete" role="alert">
+          <div className="toast-titulo">🔔 Lembrete de backup</div>
+          <div className="toast-texto">{textoLembrete}</div>
+          <div className="toast-acoes">
+            <button className="botao pequeno" onClick={backupPeloLembrete}>
+              Fazer backup agora
+            </button>
+            <button
+              className="botao secundario pequeno"
+              onClick={() => {
+                setLembrete(false);
+                lembreteAtivo.current = false;
+              }}
+            >
+              Fechar
+            </button>
+          </div>
+        </div>
+      )}
     </nav>
   );
 }

@@ -19,6 +19,7 @@ export async function GET(req: NextRequest) {
   const { erro } = await exigirAdmin(req);
   if (erro) return erro;
   const usuarios = await prisma.usuario.findMany({
+    where: { papel: { not: "SUPORTE" } },
     select: { id: true, nome: true, papel: true, criadoEm: true },
     orderBy: { nome: "asc" },
   });
@@ -32,7 +33,14 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const nome = String(body?.nome ?? "").trim();
   const senha = String(body?.senha ?? "");
-  const papel = body?.papel === "SUPORTE" ? "SUPORTE" : "ADMIN";
+  const papel = "ADMIN";
+
+  if (body?.papel === "SUPORTE") {
+    return NextResponse.json(
+      { erro: "O perfil Suporte é gerenciado exclusivamente pela Mattos Tech." },
+      { status: 403 }
+    );
+  }
 
   if (!nome) return NextResponse.json({ erro: "Informe o nome do usuário." }, { status: 400 });
   if (!senhaValida(senha)) {

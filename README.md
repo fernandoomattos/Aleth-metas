@@ -23,11 +23,26 @@ O sistema abre em uma **tela de login**. Dois usuários já vêm prontos:
 | Usuário | Senha | Perfil |
 |---|---|---|
 | `Admin` | `1234` | Administrador — acesso total + tela **👥 Usuários** |
-| `Suporte` | `201722` | Suporte — acesso total + tela **🛠️ Consulta SQL** |
+| `Suporte` | `201722` | Suporte — acesso total + telas **🛠️ Consulta SQL** e **⬆️ Atualizar versão** |
 
 - Senhas de novos usuários devem ter **de 4 a 8 caracteres**, sem exigência de letras ou caracteres especiais (pode ser só números).
 - O **Admin** cadastra, troca senhas e remove usuários na aba **Usuários**.
+- O usuário **Suporte é invisível para o cliente**: não aparece na lista de usuários e não pode ser visto, alterado nem excluído pelo Admin (perfil gerenciado pela Mattos Tech).
 - Use o botão **Sair** no menu lateral para trocar de usuário.
+
+## Backup do banco de dados
+
+- O botão **💾 Fazer backup** aparece no menu lateral para **todos os usuários**.
+- Cada backup cria um novo arquivo com o prefixo **`bkp-`** (ex.: `bkp-2026-12-08_17-15-00.db`) na mesma pasta do banco (`%APPDATA%\Aleth MetaControl` no aplicativo instalado; `prisma/` em desenvolvimento).
+- O sistema mantém automaticamente os **10 backups mais recentes**.
+- **Lembrete diário às 17:15**: o sistema mostra uma notificação no canto da tela, com botão para fazer o backup na hora.
+- Para restaurar: feche o sistema, renomeie o arquivo `bkp-....db` desejado para `aleth-metas.db` (guarde o anterior) e abra novamente.
+
+## Guia de instalação em PDF
+
+O passo a passo completo, com os **links diretos de download**, está em
+[`instalador/Guia-de-Instalacao-Aleth-MetaControl.pdf`](instalador/Guia-de-Instalacao-Aleth-MetaControl.pdf)
+dentro do repositório — pronto para enviar ao cliente.
 
 ## Consulta SQL (perfil Suporte)
 
