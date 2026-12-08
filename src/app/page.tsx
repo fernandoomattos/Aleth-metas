@@ -57,8 +57,8 @@ export default function DashboardPage() {
     <>
       <div className="cabecalho-pagina">
         <div>
-          <h1>Dashboard — {nomeMes(mes)}</h1>
-          <div className="sub">Visão geral da sua performance comercial</div>
+          <h1>Painel de Desempenho Mensal — {nomeMes(mes)}</h1>
+          <div className="sub">Meu Comercial | Sanpack — sua performance em um só lugar</div>
         </div>
         <label className="seletor-mes">
           <span>📅</span>
@@ -70,6 +70,12 @@ export default function DashboardPage() {
         <h2>
           Evolução da meta <small>meta: {formatarNumero(r.metaCaixas)} caixas</small>
         </h2>
+        <div className="resumo-topo">
+          <div><span>Meta de caixas</span><b>{formatarNumero(r.metaCaixas)}</b></div>
+          <div><span>Caixas vendidas</span><b>{formatarNumero(r.caixasVendidas)}</b></div>
+          <div><span>Atingimento</span><b>{formatarPercentual(r.percentualAtingido)}</b></div>
+          <div><span>Vendas realizadas</span><b>{formatarMoeda(r.valorVendas)}</b></div>
+        </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}>
           <span>{formatarPercentual(r.percentualAtingido)} da meta</span>
           <span style={{ color: "var(--texto-suave)" }}>

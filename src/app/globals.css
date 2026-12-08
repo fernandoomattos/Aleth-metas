@@ -53,10 +53,18 @@ a { color: inherit; text-decoration: none; }
 .logo-img {
   display: block;
   width: 150px;
-  margin: 2px 4px 16px;
+  margin: 2px 4px 4px;
   mix-blend-mode: screen;
   -webkit-user-drag: none;
   user-select: none;
+}
+.logo-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #a5b4fc;
+  margin: 0 8px 16px;
 }
 
 .lateral a {
@@ -203,6 +211,32 @@ a { color: inherit; text-decoration: none; }
 }
 .grade-2 > .painel { margin-bottom: 0; }
 .grade-2 { margin-bottom: 20px; }
+
+.resumo-topo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.resumo-topo > div {
+  background: var(--primaria-clara);
+  border: 1px solid #e0e7ff;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.resumo-topo span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--texto-suave);
+}
+.resumo-topo b {
+  font-size: 19px;
+  color: var(--primaria);
+  letter-spacing: -0.3px;
+}
 
 .barra-meta {
   height: 14px;
@@ -374,6 +408,7 @@ input:focus, select:focus, textarea:focus {
     gap: 4px;
   }
   .logo-img { margin: 0 10px 0 0; width: 110px; }
+  .logo-sub { display: none; }
   .lateral a { padding: 7px 10px; font-size: 12.5px; }
   .lateral .rodape { display: none; }
   .conteudo { padding: 16px 14px 50px; }

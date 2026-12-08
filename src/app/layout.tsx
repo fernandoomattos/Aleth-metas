@@ -15,13 +15,13 @@ export const viewport: Viewport = {
 };
 
 const abas = [
-  { href: "/", rotulo: "📊 Dashboard" },
+  { href: "/", rotulo: "📊 Painel de desempenho" },
   { href: "/pedidos", rotulo: "📦 Pedidos" },
   { href: "/faturamentos", rotulo: "🧾 Faturamentos" },
   { href: "/orcamentos", rotulo: "📨 Orçamentos" },
-  { href: "/metas", rotulo: "🎯 Metas & Comissões" },
-  { href: "/importar", rotulo: "📥 Importar" },
-  { href: "/historico", rotulo: "🗂️ Histórico" },
+  { href: "/metas", rotulo: "🎯 Metas e comissões" },
+  { href: "/importar", rotulo: "📥 Importar relatórios" },
+  { href: "/historico", rotulo: "🗂️ Relatórios mensais" },
 ];
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -32,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <nav className="lateral">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.jpg" alt="Aleth Metas" className="logo-img" />
+            <div className="logo-sub">Meu Comercial | Sanpack</div>
             {abas.map((a) => (
               <Link key={a.href} href={a.href}>
                 {a.rotulo}
