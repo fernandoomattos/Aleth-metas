@@ -74,3 +74,17 @@ model Config {
   chave   String @id
   valor   String
 }
+
+model LogSuporte {
+  id         Int      @id @default(autoincrement())
+  dataHora   DateTime @default(now())
+  usuario    String
+  comandoSql String
+}
+
+model ClienteObs {
+  id           Int      @id @default(autoincrement())
+  cliente      String   @unique
+  observacoes  String   @default("")
+  atualizadoEm DateTime @updatedAt
+}

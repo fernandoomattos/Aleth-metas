@@ -1,7 +1,7 @@
 {
   "name": "sanpack-comercial",
-  "productName": "Aleth Metas",
-  "version": "1.1.1",
+  "productName": "Aleth Meta Controll",
+  "version": "1.2.0",
   "private": true,
   "main": "electron/main.js",
   "scripts": {
@@ -15,8 +15,8 @@
     "db:push": "prisma db push"
   },
   "build": {
-    "appId": "com.mattostech.alethmetacontrol",
-    "productName": "Aleth MetaControl",
+    "appId": "com.mattostech.alethmetacontroll",
+    "productName": "Aleth Meta Controll",
     "asar": false,
     "directories": {
       "output": "dist-instalador"
@@ -58,6 +58,7 @@
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
+    "jspdf": "^4.2.1",
     "next": "^14.2.15",
     "pdf-parse": "1.1.1",
     "pdfjs-dist": "^4.10.38",

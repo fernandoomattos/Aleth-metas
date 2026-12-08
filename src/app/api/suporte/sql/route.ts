@@ -21,6 +21,12 @@ export async function POST(req: NextRequest) {
 
   const éConsulta = /^\s*select/i.test(sql) || /^\s*pragma/i.test(sql) || /^\s*explain/i.test(sql);
 
+  if (!éConsulta) {
+    await prisma.logSuporte
+      .create({ data: { usuario: usuario.nome, comandoSql: sql } })
+      .catch(() => null);
+  }
+
   try {
     if (éConsulta) {
       const linhas = await prisma.$queryRawUnsafe<unknown[]>(sql);
@@ -49,7 +55,11 @@ export async function POST(req: NextRequest) {
     }
 
     const alterados = await prisma.$executeRawUnsafe(sql);
-    return NextResponse.json({ tipo: "alteracao", alterados });
+    return NextResponse.json({
+      tipo: "alteracao",
+      alterados,
+      aviso: "Comandos de alteração são registrados em log de auditoria.",
+    });
   } catch (erro) {
     const mensagem =
       erro instanceof Prisma.PrismaClientKnownRequestError

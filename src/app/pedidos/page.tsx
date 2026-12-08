@@ -5,6 +5,7 @@ import {
   STATUS_PEDIDO, LABEL_PEDIDO, formatarMoeda, formatarNumero, formatarData,
   paraInputDate, mesAtual,
 } from "@/lib/format";
+import Paginacao from "@/components/Paginacao";
 
 type Pedido = {
   id: number; cliente: string; numeroPedido: string; numeroProposta: string | null;
@@ -26,6 +27,10 @@ export default function PedidosPage() {
   const [mostrarForm, setMostrarForm] = useState(false);
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [mensagem, setMensagem] = useState<{ tipo: string; texto: string } | null>(null);
+  const [pagina, setPagina] = useState(1);
+  const [porPagina, setPorPagina] = useState(10);
+  const [obsCliente, setObsCliente] = useState("");
+  const [obsSalvando, setObsSalvando] = useState(false);
 
   const carregar = useCallback(async () => {
     const params = new URLSearchParams();
@@ -39,6 +44,7 @@ export default function PedidosPage() {
   }, [filtros]);
 
   useEffect(() => { carregar(); }, [carregar]);
+  useEffect(() => { setPagina(1); }, [filtros, porPagina]);
 
   const totais = useMemo(
     () => ({
@@ -47,6 +53,40 @@ export default function PedidosPage() {
     }),
     [pedidos]
   );
+
+  const pedidosPaginados = useMemo(
+    () => pedidos.slice((pagina - 1) * porPagina, pagina * porPagina),
+    [pedidos, pagina, porPagina]
+  );
+
+  async function carregarObs(cliente: string) {
+    if (!cliente.trim()) {
+      setObsCliente("");
+      return;
+    }
+    try {
+      const r = await fetch(`/api/clientes/observacoes?cliente=${encodeURIComponent(cliente.trim())}`);
+      if (r.ok) setObsCliente((await r.json()).observacoes ?? "");
+    } catch {
+      setObsCliente("");
+    }
+  }
+
+  async function salvarObs() {
+    if (!form.cliente.trim() || obsSalvando) return;
+    setObsSalvando(true);
+    try {
+      const r = await fetch("/api/clientes/observacoes", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cliente: form.cliente.trim(), observacoes: obsCliente }),
+      });
+      if (r.ok) setMensagem({ tipo: "sucesso", texto: "Histórico do cliente salvo!" });
+      else setMensagem({ tipo: "erro", texto: "Não foi possível salvar o histórico do cliente." });
+    } finally {
+      setObsSalvando(false);
+    }
+  }
 
   async function salvar() {
     if (!form.cliente || !form.numeroPedido) {
@@ -75,6 +115,7 @@ export default function PedidosPage() {
   function editar(p: Pedido) {
     setEditandoId(p.id);
     setMostrarForm(true);
+    carregarObs(p.cliente);
     setForm({
       cliente: p.cliente,
       numeroPedido: p.numeroPedido,
@@ -137,6 +178,23 @@ export default function PedidosPage() {
             <label>Data do faturamento<input type="date" value={form.dataFaturamento} onChange={(e) => setForm({ ...form, dataFaturamento: e.target.value })} /></label>
             <label className="preencher">Observações<input value={form.observacoes} onChange={(e) => setForm({ ...form, observacoes: e.target.value })} /></label>
           </div>
+          <div className="form-linha">
+            <label className="preencher">
+              Observações / Histórico do cliente (CRM) — visível a todos os usuários
+              <textarea
+                rows={3}
+                value={obsCliente}
+                onChange={(e) => setObsCliente(e.target.value)}
+                placeholder="Anotações de interações com este cliente: ligações, visitas, negociações..."
+                onBlur={() => carregarObs(form.cliente)}
+              />
+            </label>
+          </div>
+          <div className="acoes">
+            <button className="botao secundario" onClick={salvarObs} disabled={obsSalvando || !form.cliente.trim()}>
+              {obsSalvando ? "Salvando..." : "Salvar histórico do cliente"}
+            </button>
+          </div>
           <div className="acoes">
             <button className="botao" onClick={salvar}>{editandoId ? "Salvar alterações" : "Cadastrar pedido"}</button>
             <button className="botao secundario" onClick={() => { setMostrarForm(false); setEditandoId(null); setForm({ ...vazio }); }}>Cancelar</button>
@@ -174,7 +232,7 @@ export default function PedidosPage() {
               </tr>
             </thead>
             <tbody>
-              {pedidos.map((p) => (
+              {pedidosPaginados.map((p) => (
                 <tr key={p.id}>
                   <td>{p.cliente}</td>
                   <td><b>{p.numeroPedido}</b></td>
@@ -210,6 +268,7 @@ export default function PedidosPage() {
             </tfoot>
           </table>
         </div>
+        <Paginacao total={pedidos.length} pagina={pagina} setPagina={setPagina} porPagina={porPagina} setPorPagina={setPorPagina} />
       </div>
     </>
   );

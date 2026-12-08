@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import MenuLateral from "@/components/MenuLateral";
 
 export const metadata: Metadata = {
-  title: "Aleth Metas — Controle Comercial",
+  title: "Aleth Meta Controll — Controle Comercial",
   description: "Controle de pedidos, faturamentos, metas, orçamentos e comissões Sanpack.",
   icons: { icon: "/icon.png", apple: "/apple-touch-icon.png" },
 };

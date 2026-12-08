@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatarMoeda, formatarNumero, formatarData, mesAtual, nomeMes } from "@/lib/format";
+import Paginacao from "@/components/Paginacao";
 
 type Pedido = {
   id: number; cliente: string; numeroPedido: string; dataFaturamento: string | null;
@@ -12,6 +13,8 @@ export default function FaturamentosPage() {
   const [mes, setMes] = useState(mesAtual());
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [carregando, setCarregando] = useState(true);
+  const [pagina, setPagina] = useState(1);
+  const [porPagina, setPorPagina] = useState(10);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -22,6 +25,7 @@ export default function FaturamentosPage() {
   }, [mes]);
 
   useEffect(() => { carregar(); }, [carregar]);
+  useEffect(() => { setPagina(1); }, [mes, porPagina]);
 
   const totais = useMemo(
     () => ({
@@ -35,6 +39,19 @@ export default function FaturamentosPage() {
   const pendentes = useMemo(() => {
     return pedidos.filter((p) => !p.dataFaturamento).length;
   }, [pedidos]);
+
+  const pedidosOrdenados = useMemo(
+    () =>
+      pedidos
+        .slice()
+        .sort((a, b) => (a.dataFaturamento ?? "").localeCompare(b.dataFaturamento ?? "")),
+    [pedidos]
+  );
+
+  const pedidosPaginados = useMemo(
+    () => pedidosOrdenados.slice((pagina - 1) * porPagina, pagina * porPagina),
+    [pedidosOrdenados, pagina, porPagina]
+  );
 
   return (
     <>
@@ -66,10 +83,7 @@ export default function FaturamentosPage() {
               </tr>
             </thead>
             <tbody>
-              {pedidos
-                .slice()
-                .sort((a, b) => (a.dataFaturamento ?? "").localeCompare(b.dataFaturamento ?? ""))
-                .map((p) => (
+              {pedidosPaginados.map((p) => (
                   <tr key={p.id}>
                     <td>{p.cliente}</td>
                     <td><b>{p.numeroPedido}</b></td>
@@ -91,6 +105,7 @@ export default function FaturamentosPage() {
             </tfoot>
           </table>
         </div>
+        <Paginacao total={pedidos.length} pagina={pagina} setPagina={setPagina} porPagina={porPagina} setPorPagina={setPorPagina} />
       </div>
     </>
   );

@@ -1,14 +1,14 @@
-# Instalador do Aleth MetaControl
+# Instalador do Aleth Meta Controll
 
 O GitHub não permite arquivos maiores que 100 MB em um repositório, por isso o
-instalador `Aleth-MetaControl-Install.exe` (217 MB) está dividido em 3 partes.
+instalador `Aleth-MetaControl-Install.exe` (222 MB) está dividido em 3 partes.
 
 ## Como montar o instalador no Windows
 
 1. Baixe nesta pasta os 3 arquivos de parte **e** o arquivo `Montar-Instalador.bat`:
-   - `Aleth-MetaControl-Install.exe.part1`
-   - `Aleth-MetaControl-Install.exe.part2`
-   - `Aleth-MetaControl-Install.exe.part3`
+   - `Aleth-MetaControl-Install.exe.part1` (90 MB)
+   - `Aleth-MetaControl-Install.exe.part2` (90 MB)
+   - `Aleth-MetaControl-Install.exe.part3` (43 MB)
    - `Montar-Instalador.bat`
 2. Coloque os 4 arquivos **na mesma pasta** (ex.: Área de trabalho ou Downloads).
    Importante: ao baixar pelo navegador, os arquivos de parte devem manter os
@@ -21,21 +21,21 @@ instalador `Aleth-MetaControl-Install.exe` (217 MB) está dividido em 3 partes.
 ## Depois de instalar
 
 O sistema abre sozinho ao fim da instalação (e passa a abrir pelo atalho da
-área de trabalho "Aleth MetaControl").
+área de trabalho "Aleth Meta Controll"). Se você já tinha uma versão anterior,
+o programa é substituído e **seus dados são migrados automaticamente**.
 
 | Usuário | Senha | Perfil |
 |---|---|---|
 | `Admin` | `1234` | Administrador — acesso total + tela de cadastro de usuários |
-| `Suporte` | `201722` | Suporte — acesso total + tela de consulta SQL no banco |
+| `Suporte` | `201722` | Suporte — acesso total + tela de consulta SQL no banco (não aparece para o cliente) |
 
-O banco de dados fica em `%APPDATA%\Aleth MetaControl\aleth-metas.db`
-(copie esse arquivo para fazer backup). Para desinstalar, use o atalho
-"Desinstalar Aleth MetaControl" no menu iniciar.
+O banco de dados fica em `%APPDATA%\Aleth MetaControll\aleth-metas.db`
+(criptografado, ligado à máquina; copie pelo botão "Fazer backup" do sistema).
+Para desinstalar, use o atalho "Desinstalar Aleth Meta Controll" no menu iniciar.
 
 ## Atualização automática (botão do Suporte)
 
-A partir da versão **1.0.1**, o usuário **Suporte** tem o botão **⬆️ Atualizar
-versão** no menu lateral. Ao clicar:
+O usuário **Suporte** tem o botão **⬆️ Atualizar versão** no menu lateral. Ao clicar:
 
 1. O sistema consulta este repositório no GitHub (`instalador/versao.json`);
 2. Se existir versão mais nova, baixa as partes do instalador e as monta sozinho;
@@ -45,3 +45,10 @@ versão** no menu lateral. Ao clicar:
 Não é preciso nenhuma outra intervenção. Para publicar uma nova versão: gere o
 novo `Aleth-MetaControl-Install.exe`, divida em partes, atualize esta pasta
 (partes + `versao.json`) e envie para o repositório.
+
+## Versão atual
+
+- **1.2.0** — segurança (banco criptografado AES-256, licença com validação
+  online, log de auditoria SQL), paginação em Pedidos/Faturamentos/Orçamentos,
+  sino de backup no menu lateral, menu recolhível, exportação em PDF do resumo
+  mensal, CRM do cliente e comparativo anual no painel.

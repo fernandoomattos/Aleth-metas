@@ -29,6 +29,14 @@ type Api = {
   resumo: Resumo;
   simulacao: Simulacao[];
   porMes: { mes: string; caixas: number; valor: number; meta: number }[];
+  comparativo: {
+    mesComparado: string;
+    caixasAtuais: number;
+    valorAtuais: number;
+    caixasAnteriorAno: number;
+    valorAnteriorAno: number;
+    variacaoCaixasPct: number | null;
+  };
 };
 
 export default function DashboardPage() {
@@ -133,6 +141,39 @@ export default function DashboardPage() {
               <Line type="monotone" dataKey="meta" name="Meta" stroke="#94a3b8" strokeWidth={2} strokeDasharray="6 4" dot={false} />
             </LineChart>
           </ResponsiveContainer>
+        </div>
+      </div>
+
+      <div className="painel">
+        <h2>
+          Comparativo anual <small>{nomeMes(mes)} deste ano contra {nomeMes(dados.comparativo.mesComparado)}</small>
+        </h2>
+        <ResponsiveContainer width="100%" height={240}>
+          <BarChart
+            data={[
+              {
+                mes: nomeMes(dados.comparativo.mesComparado),
+                "Ano anterior": dados.comparativo.caixasAnteriorAno,
+                "Ano atual": dados.comparativo.caixasAtuais,
+              },
+            ]}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <XAxis dataKey="mes" tick={{ fontSize: 12 }} />
+            <YAxis tick={{ fontSize: 11 }} />
+            <Tooltip formatter={(v: number, n: string) => [formatarNumero(v), n]} />
+            <Legend />
+            <Bar dataKey="Ano anterior" fill="#94a3b8" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="Ano atual" fill="#4f46e5" radius={[4, 4, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+        <div style={{ fontSize: 14, fontWeight: 700, textAlign: "center", marginTop: 4 }}>
+          {dados.comparativo.variacaoCaixasPct === null
+            ? "Sem vendas registradas no mesmo mês do ano anterior para comparar."
+            : `${dados.comparativo.variacaoCaixasPct >= 0 ? "+" : ""}${formatarNumero(
+                dados.comparativo.variacaoCaixasPct,
+                1
+              )}% em caixas vendidas em relação a ${nomeMes(dados.comparativo.mesComparado)}`}
         </div>
       </div>
 

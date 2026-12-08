@@ -5,6 +5,7 @@ import {
   STATUS_ORCAMENTO, LABEL_ORCAMENTO, formatarMoeda, formatarNumero, formatarData,
   paraInputDate, mesAtual,
 } from "@/lib/format";
+import Paginacao from "@/components/Paginacao";
 
 type Orcamento = {
   id: number; empresa: string; numeroProposta: string; dataEnvio: string;
@@ -24,6 +25,8 @@ export default function OrcamentosPage() {
   const [mostrarForm, setMostrarForm] = useState(false);
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [mensagem, setMensagem] = useState<{ tipo: string; texto: string } | null>(null);
+  const [pagina, setPagina] = useState(1);
+  const [porPagina, setPorPagina] = useState(10);
 
   const carregar = useCallback(async () => {
     const params = new URLSearchParams();
@@ -35,6 +38,7 @@ export default function OrcamentosPage() {
   }, [filtros]);
 
   useEffect(() => { carregar(); }, [carregar]);
+  useEffect(() => { setPagina(1); }, [filtros, porPagina]);
 
   const totais = useMemo(() => {
     const enviados = orcamentos.length;
@@ -47,6 +51,11 @@ export default function OrcamentosPage() {
       conversao: enviados > 0 ? (convertidos / enviados) * 100 : 0,
     };
   }, [orcamentos]);
+
+  const orcamentosPaginados = useMemo(
+    () => orcamentos.slice((pagina - 1) * porPagina, pagina * porPagina),
+    [orcamentos, pagina, porPagina]
+  );
 
   async function salvar() {
     if (!form.empresa || !form.numeroProposta) {
@@ -171,7 +180,7 @@ export default function OrcamentosPage() {
               </tr>
             </thead>
             <tbody>
-              {orcamentos.map((o) => (
+              {orcamentosPaginados.map((o) => (
                 <tr key={o.id}>
                   <td>{o.empresa}</td>
                   <td><b>{o.numeroProposta}</b></td>
@@ -205,6 +214,7 @@ export default function OrcamentosPage() {
             </tfoot>
           </table>
         </div>
+        <Paginacao total={orcamentos.length} pagina={pagina} setPagina={setPagina} porPagina={porPagina} setPorPagina={setPorPagina} />
       </div>
     </>
   );

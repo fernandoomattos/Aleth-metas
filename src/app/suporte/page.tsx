@@ -10,7 +10,7 @@ type ResultadoConsulta = {
   linhas: Record<string, unknown>[];
 };
 
-type Resultado = ResultadoConsulta | { tipo: "alteracao"; alterados: number } | null;
+type Resultado = ResultadoConsulta | { tipo: "alteracao"; alterados: number; aviso?: string } | null;
 
 const EXEMPLOS = [
   "SELECT * FROM Pedido ORDER BY id DESC LIMIT 20",
@@ -72,6 +72,9 @@ export default function SuportePage() {
 
       <div className="painel">
         <h2>Comando SQL <small>SELECT consulta · INSERT/UPDATE/DELETE altera</small></h2>
+        <div className="mensagem sucesso" style={{ marginBottom: 10 }}>
+          Comandos de alteração são registrados em log de auditoria (tabela Log_Suporte, com usuário, data e comando).
+        </div>
         <textarea
           className="sql-input"
           value={sql}
@@ -98,7 +101,9 @@ export default function SuportePage() {
       </div>
 
       {resultado?.tipo === "alteracao" && (
-        <div className="mensagem sucesso">Comando executado — {resultado.alterados} registro(s) afetado(s).</div>
+        <div className="mensagem sucesso">
+          Comando executado — {resultado.alterados} registro(s) afetado(s).{resultado.aviso ? ` ${resultado.aviso}` : ""}
+        </div>
       )}
 
       {resultado?.tipo === "consulta" && (

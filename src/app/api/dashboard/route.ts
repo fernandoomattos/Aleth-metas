@@ -42,5 +42,30 @@ export async function GET(req: NextRequest) {
 
   const simulacao = simularComissao(faixas, resumo.metaCaixas, resumo.precoMedioCaixa);
 
-  return NextResponse.json({ mes, resumo, simulacao, porMes });
+  const [anoC, mesC] = mes.split("-").map(Number);
+  const anoAnterior = anoC - 1;
+  const inicioAtual = new Date(anoC, mesC - 1, 1);
+  const fimAtual = new Date(anoC, mesC, 1);
+  const inicioAntes = new Date(anoAnterior, mesC - 1, 1);
+  const fimAntes = new Date(anoAnterior, mesC, 1);
+  const doPeriodo = (ini: Date, fim: Date) =>
+    pedidos.filter((p) => {
+      if (p.status === "CANCELADO") return false;
+      const ref = p.dataConfirmacao ?? p.dataOrcamento ?? p.createdAt;
+      return ref >= ini && ref < fim;
+    });
+  const caixasAtuais = doPeriodo(inicioAtual, fimAtual).reduce((s, p) => s + p.qtdCaixas, 0);
+  const valorAtuais = doPeriodo(inicioAtual, fimAtual).reduce((s, p) => s + p.valorVenda, 0);
+  const caixasAntes = doPeriodo(inicioAntes, fimAntes).reduce((s, p) => s + p.qtdCaixas, 0);
+  const valorAntes = doPeriodo(inicioAntes, fimAntes).reduce((s, p) => s + p.valorVenda, 0);
+  const comparativo = {
+    mesComparado: `${anoAnterior}-${String(mesC).padStart(2, "0")}`,
+    caixasAtuais,
+    valorAtuais,
+    caixasAnteriorAno: caixasAntes,
+    valorAnteriorAno: valorAntes,
+    variacaoCaixasPct: caixasAntes > 0 ? ((caixasAtuais - caixasAntes) / caixasAntes) * 100 : null,
+  };
+
+  return NextResponse.json({ mes, resumo, simulacao, porMes, comparativo });
 }

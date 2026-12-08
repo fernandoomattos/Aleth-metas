@@ -1,6 +1,6 @@
 {
-  "versao": "1.1.1",
-  "geradoEm": "2026-12-08T21:00:50.640Z",
+  "versao": "1.2.0",
+  "geradoEm": "2026-12-08T23:05:32.655978+00:00",
   "instalador": "Aleth-MetaControl-Install.exe",
   "partes": [
     {
@@ -13,7 +13,7 @@
     },
     {
       "arquivo": "Aleth-MetaControl-Install.exe.part3",
-      "bytes": 38711380
+      "bytes": 44416232
     }
   ]
 }

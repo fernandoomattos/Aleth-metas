@@ -6,16 +6,22 @@ import { usePathname, useRouter } from "next/navigation";
 
 type Sessao = { nome: string; papel: string } | null;
 
-type Licenca = { emAtraso: boolean; bloqueado: boolean; diasParaBloqueio: number } | null;
+type Licenca = {
+  emAtraso: boolean;
+  bloqueado: boolean;
+  diasParaBloqueio: number;
+  offlineExpirado: boolean;
+  offlineDias: number;
+} | null;
 
 const abas = [
-  { href: "/", rotulo: "📊 Painel de desempenho" },
-  { href: "/pedidos", rotulo: "📦 Pedidos" },
-  { href: "/faturamentos", rotulo: "🧾 Faturamentos" },
-  { href: "/orcamentos", rotulo: "📨 Orçamentos" },
-  { href: "/metas", rotulo: "🎯 Metas e comissões" },
-  { href: "/importar", rotulo: "📥 Importar relatórios" },
-  { href: "/historico", rotulo: "🗂️ Relatórios mensais" },
+  { href: "/", rotulo: "📊 Painel de desempenho", icone: "📊" },
+  { href: "/pedidos", rotulo: "📦 Pedidos", icone: "📦" },
+  { href: "/faturamentos", rotulo: "🧾 Faturamentos", icone: "🧾" },
+  { href: "/orcamentos", rotulo: "📨 Orçamentos", icone: "📨" },
+  { href: "/metas", rotulo: "🎯 Metas e comissões", icone: "🎯" },
+  { href: "/importar", rotulo: "📥 Importar relatórios", icone: "📥" },
+  { href: "/historico", rotulo: "🗂️ Relatórios mensais", icone: "🗂️" },
 ];
 
 const HORA_LEMBRETE = 17 * 60 + 15;
@@ -26,13 +32,34 @@ export default function MenuLateral() {
   const [mensagemAtualizacao, setMensagemAtualizacao] = useState("");
   const [mensagemBackup, setMensagemBackup] = useState("");
   const [fazendoBackup, setFazendoBackup] = useState(false);
-  const [lembrete, setLembrete] = useState(false);
-  const [textoLembrete, setTextoLembrete] = useState("");
+  const [sinoAtivo, setSinoAtivo] = useState(false);
+  const [modalBackup, setModalBackup] = useState(false);
   const [licenca, setLicenca] = useState<Licenca>(null);
-  const lembreteAtivo = useRef(false);
+  const [recolhido, setRecolhido] = useState(false);
+  const sinoProcessado = useRef(false);
 
   const caminho = usePathname();
   const router = useRouter();
+
+  useEffect(() => {
+    try {
+      setRecolhido(localStorage.getItem("aleth-menu-recolhido") === "1");
+    } catch {
+      /* preferência indisponível */
+    }
+  }, []);
+
+  function alternarMenu() {
+    setRecolhido((atual) => {
+      const novo = !atual;
+      try {
+        localStorage.setItem("aleth-menu-recolhido", novo ? "1" : "0");
+      } catch {
+        /* preferência indisponível */
+      }
+      return novo;
+    });
+  }
 
   const fazerBackup = useCallback(async (): Promise<string> => {
     const resposta = await fetch("/api/backup", { method: "POST" });
@@ -66,23 +93,21 @@ export default function MenuLateral() {
   useEffect(() => {
     if (!sessao) return;
     function verificar() {
-      if (lembreteAtivo.current) return;
+      if (sinoProcessado.current) return;
       const agora = new Date();
       const minutos = agora.getHours() * 60 + agora.getMinutes();
-      if (minutos < HORA_LEMBRETE) return;
+      if (minutos < HORA_LEMBRETE) {
+        setSinoAtivo(false);
+        return;
+      }
       const dia = agora.toISOString().slice(0, 10);
       const chave = `aleth-lembrete-backup-${dia}`;
       try {
         if (localStorage.getItem(chave)) return;
-        localStorage.setItem(chave, "1");
       } catch {
         return;
       }
-      lembreteAtivo.current = true;
-      setTextoLembrete(
-        `São ${agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} — hora do backup de hoje!`
-      );
-      setLembrete(true);
+      setSinoAtivo(true);
     }
     verificar();
     const timer = setInterval(verificar, 30 * 1000);
@@ -114,80 +139,115 @@ export default function MenuLateral() {
     }
   }
 
-  async function backupPeloMenu() {
+  async function backupAgora() {
     if (fazendoBackup) return;
     setFazendoBackup(true);
     setMensagemBackup("Criando backup...");
     try {
       setMensagemBackup(await fazerBackup());
+      sinoProcessado.current = true;
+      setSinoAtivo(false);
+      try {
+        const dia = new Date().toISOString().slice(0, 10);
+        localStorage.setItem(`aleth-lembrete-backup-${dia}`, "1");
+      } catch {
+        /* preferência indisponível */
+      }
     } finally {
       setFazendoBackup(false);
     }
   }
 
-  async function backupPeloLembrete() {
-    setTextoLembrete("Criando backup...");
-    try {
-      const mensagem = await fazerBackup();
-      setTextoLembrete(mensagem);
-      setTimeout(() => setLembrete(false), 4000);
-    } catch {
-      setTextoLembrete("Não foi possível criar o backup agora.");
-      setTimeout(() => setLembrete(false), 4000);
-    }
+  function abrirModalBackup() {
+    setMensagemBackup("");
+    setModalBackup(true);
   }
 
   return (
-    <nav className="lateral">
-      <div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.jpg" alt="Aleth Metas" className="logo-img" />
-        <div className="logo-sub">Meu Comercial | Sanpack</div>
+    <nav className={`lateral${recolhido ? " recolhido" : ""}`}>
+      <div className="lateral-topo">
+        <div className="logo-bloco">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.jpg" alt="Aleth Meta Controll" className="logo-img" />
+          <div className="logo-sub">Meu Comercial | Sanpack</div>
+        </div>
+        {sessao && (
+          <button
+            className={`botao-sino${sinoAtivo ? " piscando" : ""}`}
+            onClick={abrirModalBackup}
+            title={
+              sinoAtivo
+                ? "Hora do backup diário. Clique aqui para fazer agora"
+                : "Fazer backup do banco de dados"
+            }
+            aria-label="Backup"
+          >
+            🔔
+            {sinoAtivo && <span className="sino-ponto" />}
+          </button>
+        )}
       </div>
+      {sessao && (
+        <button className="botao-recolher" onClick={alternarMenu} title={recolhido ? "Expandir menu" : "Recolher menu"}>
+          {recolhido ? "»" : "« Recolher menu"}
+        </button>
+      )}
       {licenca?.emAtraso && !licenca?.bloqueado && (
         <Link href="/bloqueado" className="aviso-licenca">
-          ⚠️ Mensalidade pendente — bloqueio em {licenca.diasParaBloqueio} dia(s). Clique para
-          regularizar.
+          ⚠️ <span className="rotulo">Mensalidade pendente — bloqueio em {licenca.diasParaBloqueio} dia(s). Clique para regularizar.</span>
         </Link>
       )}
+      {licenca?.offlineExpirado && !licenca?.bloqueado && (
+        <div className="aviso-licenca">
+          🌐 <span className="rotulo">Sem internet há {licenca.offlineDias} dias. Conecte o computador à internet para validar a licença.</span>
+        </div>
+      )}
       {abas.map((a) => (
-        <Link key={a.href} href={a.href} className={caminho === a.href ? "ativo" : undefined}>
-          {a.rotulo}
+        <Link key={a.href} href={a.href} className={caminho === a.href ? "ativo" : undefined} title={a.rotulo}>
+          <span className="icone">{a.icone}</span>
+          <span className="rotulo">{a.rotulo.replace(/^\S+\s/, "")}</span>
         </Link>
       ))}
       {sessao?.papel === "SUPORTE" && (
         <>
-          <Link href="/suporte" className={caminho === "/suporte" ? "ativo" : undefined}>
-            🛠️ Consulta SQL
+          <Link href="/suporte" className={caminho === "/suporte" ? "ativo" : undefined} title="🛠️ Consulta SQL">
+            <span className="icone">🛠️</span>
+            <span className="rotulo">Consulta SQL</span>
           </Link>
           <button
             className="botao secundario pequeno botao-atualizar"
             onClick={atualizarVersao}
             disabled={atualizando}
+            title="⬆️ Atualizar versão"
           >
-            ⬆️ Atualizar versão
+            <span className="icone">⬆️</span>
+            <span className="rotulo">Atualizar versão</span>
           </button>
-          {mensagemAtualizacao && <div className="msg-atualizacao">{mensagemAtualizacao}</div>}
+          {mensagemAtualizacao && recolhido === false && (
+            <div className="msg-atualizacao">{mensagemAtualizacao}</div>
+          )}
         </>
       )}
       {sessao?.papel === "ADMIN" && (
-        <Link href="/usuarios" className={caminho === "/usuarios" ? "ativo" : undefined}>
-          👥 Usuários
+        <Link href="/usuarios" className={caminho === "/usuarios" ? "ativo" : undefined} title="👥 Usuários">
+          <span className="icone">👥</span>
+          <span className="rotulo">Usuários</span>
         </Link>
       )}
       {sessao && (
         <div className="area-backup">
-          <button className="botao secundario pequeno" onClick={backupPeloMenu} disabled={fazendoBackup}>
-            💾 Fazer backup
+          <button className="botao secundario pequeno" onClick={abrirModalBackup} disabled={fazendoBackup} title="💾 Fazer backup">
+            <span className="icone">💾</span>
+            <span className="rotulo">Fazer backup</span>
           </button>
-          {mensagemBackup && <div className="msg-atualizacao">{mensagemBackup}</div>}
+          {mensagemBackup && recolhido === false && <div className="msg-atualizacao">{mensagemBackup}</div>}
         </div>
       )}
       {sessao && (
         <div className="usuario-logado">
-          <div className="usuario-nome">{sessao.nome}</div>
+          <div className="usuario-nome">{recolhido ? sessao.nome.slice(0, 1) : sessao.nome}</div>
           <button className="botao secundario pequeno" onClick={sair}>
-            Sair
+            {recolhido ? "⎋" : "Sair"}
           </button>
         </div>
       )}
@@ -196,23 +256,24 @@ export default function MenuLateral() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/desenvolvido-por.jpg" alt="Mattos Tech — Tecnologia que resolve" />
       </div>
-      {lembrete && (
-        <div className="toast-lembrete" role="alert">
-          <div className="toast-titulo">🔔 Lembrete de backup</div>
-          <div className="toast-texto">{textoLembrete}</div>
-          <div className="toast-acoes">
-            <button className="botao pequeno" onClick={backupPeloLembrete}>
-              Fazer backup agora
-            </button>
-            <button
-              className="botao secundario pequeno"
-              onClick={() => {
-                setLembrete(false);
-                lembreteAtivo.current = false;
-              }}
-            >
-              Fechar
-            </button>
+      {modalBackup && (
+        <div className="modal-fundo" onClick={() => setModalBackup(false)}>
+          <div className="modal-caixa" onClick={(e) => e.stopPropagation()} role="dialog">
+            <div className="modal-titulo">🔔 {sinoAtivo ? "Hora do backup diário" : "Backup do banco de dados"}</div>
+            <div className="modal-texto">
+              {sinoAtivo
+                ? "Hora do backup diário. Clique aqui para fazer agora."
+                : "Cria uma cópia do banco de dados com o prefixo bkp-. O backup sai criptografado."}
+            </div>
+            {mensagemBackup && <div className="msg-atualizacao">{mensagemBackup}</div>}
+            <div className="modal-acoes">
+              <button className="botao" onClick={backupAgora} disabled={fazendoBackup}>
+                {fazendoBackup ? "Criando..." : "Fazer backup agora"}
+              </button>
+              <button className="botao secundario" onClick={() => setModalBackup(false)}>
+                Fechar
+              </button>
+            </div>
           </div>
         </div>
       )}

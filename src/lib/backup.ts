@@ -1,6 +1,7 @@
 import path from "path";
 import { readdir, stat, unlink } from "fs/promises";
 import { prisma } from "@/lib/db";
+import { criptoAtiva, criptografarArquivo } from "@/lib/cripto";
 
 const PREFIXO = "bkp-";
 const MAX_BACKUPS = 10;
@@ -34,9 +35,14 @@ export async function criarBackup(): Promise<{ arquivo: string; caminho: string;
 
   await prisma.$executeRawUnsafe(`VACUUM INTO '${destino}'`);
 
-  const info = await stat(path.join(pasta, arquivo));
+  let arquivoFinal = arquivo;
+  if (criptoAtiva()) {
+    arquivoFinal = (await criptografarArquivo(path.join(pasta, arquivo))).split(path.sep).pop() ?? arquivo;
+  }
+
+  const info = await stat(path.join(pasta, arquivoFinal));
   await limparAntigos(pasta);
-  return { arquivo, caminho: path.join(pasta, arquivo), bytes: info.size };
+  return { arquivo: arquivoFinal, caminho: path.join(pasta, arquivoFinal), bytes: info.size };
 }
 
 export async function listarBackups(): Promise<
@@ -46,7 +52,7 @@ export async function listarBackups(): Promise<
   if (!banco) return [];
   const pasta = path.dirname(banco);
   const nomes = (await readdir(pasta).catch(() => [] as string[])).filter(
-    (nome) => nome.startsWith(PREFIXO) && nome.endsWith(".db")
+    (nome) => nome.startsWith(PREFIXO) && (nome.endsWith(".db") || nome.endsWith(".db.aes"))
   );
   const itens = await Promise.all(
     nomes.map(async (arquivo) => {
@@ -68,7 +74,7 @@ export async function listarBackups(): Promise<
 
 async function limparAntigos(pasta: string): Promise<void> {
   const nomes = (await readdir(pasta).catch(() => [] as string[]))
-    .filter((nome) => nome.startsWith(PREFIXO) && nome.endsWith(".db"))
+    .filter((nome) => nome.startsWith(PREFIXO) && (nome.endsWith(".db") || nome.endsWith(".db.aes")))
     .sort();
   const excedentes = nomes.slice(0, Math.max(0, nomes.length - MAX_BACKUPS));
   for (const nome of excedentes) {
