@@ -1,6 +1,8 @@
-# Sanpack Comercial — Sistema de Controle de Vendas (Desktop)
+# Aleth Metas — Controle Comercial Sanpack (Desktop)
 
 Aplicativo de mesa para acompanhar pedidos, faturamentos, caixas vendidas, valores, orçamentos, meta mensal e comissão. Roda **sozinho no seu computador**, em janela própria (não abre site nenhum), com banco de dados local em arquivo — pronto para migrar depois para um servidor de banco de dados em rede.
+
+Identidade visual: logo **Aleth** aplicada no menu lateral, favicon e ícone da janela do aplicativo.
 
 ## Como usar no dia a dia
 

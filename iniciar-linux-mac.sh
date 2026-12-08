@@ -8,5 +8,5 @@ if [ ! -f .next/BUILD_ID ]; then
   echo "Preparando o sistema..."
   npm run build
 fi
-echo "Abrindo o Sanpack Comercial..."
+echo "Abrindo o Aleth Metas..."
 npx electron .

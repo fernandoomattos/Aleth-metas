@@ -1,5 +1,5 @@
 @echo off
-title Sanpack Comercial
+title Aleth Metas
 cd /d "%~dp0"
 if not exist "node_modules" (
   echo Primeira execucao: instalando dependencias...
@@ -9,5 +9,5 @@ if not exist ".next\BUILD_ID" (
   echo Preparando o sistema...
   call npm run build
 )
-echo Abrindo o Sanpack Comercial...
+echo Abrindo o Aleth Metas...
 call npx electron .

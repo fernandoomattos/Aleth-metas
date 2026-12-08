@@ -44,8 +44,9 @@ function criarJanela() {
     height: 860,
     minWidth: 900,
     minHeight: 600,
-    title: "Sanpack Comercial",
-    backgroundColor: "#f1f5f9",
+    title: "Aleth Metas",
+    icon: path.join(__dirname, "icon.png"),
+    backgroundColor: "#0b1020",
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,
@@ -54,7 +55,7 @@ function criarJanela() {
   });
 
   Menu.setApplicationMenu(null);
-  janela.setTitle("Sanpack Comercial");
+  janela.setTitle("Aleth Metas");
   janela.webContents.on("page-title-updated", (e) => e.preventDefault());
   janela.loadURL(URL_LOCAL);
 
@@ -77,7 +78,7 @@ async function iniciar() {
   if (!ok) {
     const { dialog } = require("electron");
     dialog.showErrorBox(
-      "Sanpack Comercial",
+      "Aleth Metas",
       `Não foi possível iniciar o sistema localmente na porta ${PORTA}.\n\nVerifique se outra instância já não está aberta e tente novamente.`
     );
     app.quit();

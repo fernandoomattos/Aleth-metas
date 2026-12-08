@@ -4,8 +4,9 @@ import "./globals.css";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Sanpack Comercial — Painel de Vendas",
-  description: "Controle de pedidos, faturamentos, metas, orçamentos e comissões.",
+  title: "Aleth Metas — Controle Comercial",
+  description: "Controle de pedidos, faturamentos, metas, orçamentos e comissões Sanpack.",
+  icons: { icon: "/logo.jpg" },
 };
 
 export const viewport: Viewport = {
@@ -29,9 +30,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <div className="app">
           <nav className="lateral">
-            <div className="logo">
-              San<span>pack</span>
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.jpg" alt="Aleth Metas" className="logo-img" />
             {abas.map((a) => (
               <Link key={a.href} href={a.href}>
                 {a.rotulo}
