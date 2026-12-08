@@ -18,6 +18,8 @@ const abas = [
 
 export default function MenuLateral() {
   const [sessao, setSessao] = useState<Sessao>(null);
+  const [atualizando, setAtualizando] = useState(false);
+  const [mensagemAtualizacao, setMensagemAtualizacao] = useState("");
   const caminho = usePathname();
   const router = useRouter();
 
@@ -34,6 +36,25 @@ export default function MenuLateral() {
     router.refresh();
   }
 
+  async function atualizarVersao() {
+    if (atualizando) return;
+    setAtualizando(true);
+    setMensagemAtualizacao("Verificando e baixando atualização...");
+    try {
+      const resposta = await fetch("/api/suporte/atualizar", { method: "POST" });
+      const dados = await resposta.json().catch(() => ({}));
+      if (resposta.ok && dados.ok) {
+        setMensagemAtualizacao(String(dados.mensagem ?? "Atualizando..."));
+      } else {
+        setMensagemAtualizacao(String(dados.erro ?? dados.mensagem ?? "Não foi possível atualizar agora."));
+        setAtualizando(false);
+      }
+    } catch {
+      setMensagemAtualizacao("Falha de conexão ao buscar a atualização.");
+      setAtualizando(false);
+    }
+  }
+
   return (
     <nav className="lateral">
       <div>
@@ -47,9 +68,19 @@ export default function MenuLateral() {
         </Link>
       ))}
       {sessao?.papel === "SUPORTE" && (
-        <Link href="/suporte" className={caminho === "/suporte" ? "ativo" : undefined}>
-          🛠️ Consulta SQL
-        </Link>
+        <>
+          <Link href="/suporte" className={caminho === "/suporte" ? "ativo" : undefined}>
+            🛠️ Consulta SQL
+          </Link>
+          <button
+            className="botao secundario pequeno botao-atualizar"
+            onClick={atualizarVersao}
+            disabled={atualizando}
+          >
+            ⬆️ Atualizar versão
+          </button>
+          {mensagemAtualizacao && <div className="msg-atualizacao">{mensagemAtualizacao}</div>}
+        </>
       )}
       {sessao?.papel === "ADMIN" && (
         <Link href="/usuarios" className={caminho === "/usuarios" ? "ativo" : undefined}>

@@ -31,3 +31,17 @@ O sistema abre sozinho ao fim da instalação (e passa a abrir pelo atalho da
 O banco de dados fica em `%APPDATA%\Aleth MetaControl\aleth-metas.db`
 (copie esse arquivo para fazer backup). Para desinstalar, use o atalho
 "Desinstalar Aleth MetaControl" no menu iniciar.
+
+## Atualização automática (botão do Suporte)
+
+A partir da versão **1.0.1**, o usuário **Suporte** tem o botão **⬆️ Atualizar
+versão** no menu lateral. Ao clicar:
+
+1. O sistema consulta este repositório no GitHub (`instalador/versao.json`);
+2. Se existir versão mais nova, baixa as partes do instalador e as monta sozinho;
+3. Fecha o aplicativo, instala a nova versão por cima (o **banco de dados é
+   preservado**) e reabre o sistema automaticamente.
+
+Não é preciso nenhuma outra intervenção. Para publicar uma nova versão: gere o
+novo `Aleth-MetaControl-Install.exe`, divida em partes, atualize esta pasta
+(partes + `versao.json`) e envie para o repositório.

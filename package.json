@@ -1,7 +1,7 @@
 {
   "name": "sanpack-comercial",
   "productName": "Aleth Metas",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "main": "electron/main.js",
   "scripts": {
@@ -35,7 +35,12 @@
       "icon": "electron/icon.ico",
       "signAndEditExecutable": false,
       "target": [
-        { "target": "nsis", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {

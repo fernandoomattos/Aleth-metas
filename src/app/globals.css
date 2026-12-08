@@ -458,6 +458,25 @@ input:focus, select:focus, textarea:focus {
 }
 .usuario-logado .botao { width: 100%; }
 
+.botao-atualizar {
+  margin: 8px 8px 0;
+  width: calc(100% - 16px);
+}
+.botao-atualizar:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.msg-atualizacao {
+  margin: 6px 8px 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #bfdbfe;
+  background: rgba(37, 99, 235, 0.18);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  border-radius: 8px;
+  padding: 7px 9px;
+}
+
 .menu-mobile {
   display: none;
 }

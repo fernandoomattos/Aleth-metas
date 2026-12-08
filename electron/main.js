@@ -88,7 +88,10 @@ async function iniciar() {
     }
   }
 
-  servidor = executarNode("next/dist/bin/next", ["start", "-p", String(PORTA), "-H", "127.0.0.1"], null, envBanco);
+  servidor = executarNode("next/dist/bin/next", ["start", "-p", String(PORTA), "-H", "127.0.0.1"], null, {
+    ...envBanco,
+    ALETH_EXE: app.isPackaged ? process.execPath : "",
+  });
 
   const ok = await aguardarServidor();
   if (!ok) {
