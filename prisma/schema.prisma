@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Pedido {
+  id              Int       @id @default(autoincrement())
+  cliente         String
+  numeroPedido    String    @unique
+  numeroProposta  String?
+  dataOrcamento   DateTime?
+  dataConfirmacao DateTime?
+  dataFaturamento DateTime?
+  status          String    @default("ABERTO") // ABERTO | FATURADO | CANCELADO
+  qtdCaixas       Float     @default(0)
+  valorVenda      Float     @default(0)
+  observacoes     String?
+  origem          String    @default("MANUAL") // MANUAL | IMPORTACAO
+  importacaoId    Int?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Orcamento {
+  id             Int       @id @default(autoincrement())
+  empresa        String
+  numeroProposta String    @unique
+  dataEnvio      DateTime
+  qtdCaixas      Float     @default(0)
+  valorTotal     Float     @default(0)
+  status         String    @default("ENVIADO") // ENVIADO | AGUARDANDO | APROVADO | CONVERTIDO | PERDIDO
+  dataAprovacao  DateTime?
+  observacoes    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Meta {
+  id         Int    @id @default(autoincrement())
+  mes        String @unique // YYYY-MM
+  metaCaixas Float
+}
+
+model FaixaComissao {
+  id         Int     @id @default(autoincrement())
+  atingMin   Float // percentual mínimo de atingimento (ex.: 80)
+  percentual Float // percentual de comissão (ex.: 0.65 = 0,65%)
+  ordem      Int     @default(0)
+  ativa      Boolean @default(true)
+}
+
+model Importacao {
+  id                Int      @id @default(autoincrement())
+  arquivoNome       String
+  dataImportacao    DateTime @default(now())
+  pedidosImportados Int      @default(0)
+  pedidosIgnorados  Int      @default(0)
+}
+
+model Config {
+  chave   String @id
+  valor   String
+}
