@@ -88,7 +88,7 @@ export default function ImportarPage() {
       <div className="cabecalho-pagina">
         <div>
           <h1>Importar relatórios de vendas</h1>
-          <div className="sub">Envie o relatório diário da Sanpack (PDF ou Excel) — confira tudo antes de confirmar</div>
+          <div className="sub">Envie o relatório diário da Sanpack em PDF — confira tudo antes de confirmar</div>
         </div>
       </div>
 
@@ -97,13 +97,13 @@ export default function ImportarPage() {
       <div className="painel">
         <h2>1. Escolha o arquivo</h2>
         <div className="filtros">
-          <input type="file" accept=".pdf,.xlsx,.xls,.csv" onChange={(e) => setArquivo(e.target.files?.[0] ?? null)} />
+          <input type="file" accept=".pdf,application/pdf" onChange={(e) => setArquivo(e.target.files?.[0] ?? null)} />
           <button className="botao" onClick={enviar} disabled={!arquivo || carregando}>
             {carregando ? "Lendo arquivo…" : "Ler relatório"}
           </button>
         </div>
         <div style={{ fontSize: 12.5, color: "var(--texto-suave)" }}>
-          O sistema lê o arquivo, identifica pedidos, clientes, datas, caixas e valores, e marca pedidos já importados para não duplicar.
+          O sistema lê o PDF, identifica pedidos, clientes, datas, caixas e valores, e marca pedidos já importados para não duplicar.
         </div>
       </div>
 
@@ -111,7 +111,7 @@ export default function ImportarPage() {
         <div className="painel">
           <h2>
             2. Confira os dados antes de importar
-            <small>{preview.arquivo} · {preview.totalLinhas} linhas lidas · {preview.duplicados} duplicadas</small>
+            <small>{preview.arquivo} · {preview.totalLinhas} pedidos lidos · {preview.duplicados} duplicados</small>
           </h2>
 
           {preview.avisos?.map((a, i) => <div key={i} className="mensagem info">{a}</div>)}

@@ -21,21 +21,21 @@ Na primeira execução o Electron será baixado automaticamente (parte da instal
 - **Faturamentos**: somente pedidos efetivamente faturados — não duplica com as vendas confirmadas.
 - **Metas & Comissões**: meta mensal editável, faixas de comissão editáveis (padrão: ≥100% → 0,85%, ≥80% → 0,65%, ≥50% → 0,50%, abaixo → 0%), simulação de 50/80/100%.
 - **Orçamentos**: propostas com status (enviado, aguardando, aprovado, convertido, perdido), totais e taxa de conversão.
-- **Importação**: relatórios diários da Sanpack em **PDF ou Excel**, com tela de conferência e bloqueio automático de pedidos duplicados.
+- **Importação**: relatório diário da Sanpack em **PDF**, com tela de conferência e bloqueio automático de pedidos duplicados.
 - **Histórico & Relatórios**: resumo mês a mês, relatório mensal e exportação para Excel.
 
-## Importação do relatório diário da Sanpack
+## Importação do relatório diário da Sanpack (PDF)
 
-O leitor foi calibrado com o relatório oficial (colunas Pedido, Emissão, Entrega, Peso, Quantidade, Atendido, Valor, Situação, Cliente, Nota, Proposta). Em cada linha ele extrai:
+O leitor foi calibrado com o relatório oficial em PDF (colunas Pedido, Emissão, Entrega, Peso, Quantidade, Atendido, Valor, Situação, Cliente, Nota, Proposta). Em cada linha ele extrai:
 
 - **Nº do pedido**, **cliente** (sem o código, que vai para observações), **proposta**;
 - **Quantidade de caixas** (coluna Quantidade) e **valor em R$**;
 - **Situação**: Aberto → entra como "Aberto"; Faturado → "Faturado"; Cancelado → "Cancelado";
 - Observações com **entrega, peso (kg), nota e código do cliente**.
 
-O relatório de exemplo (3 pedidos, 161 caixas, R$ 11.784,50) foi lido com total de 100% de precisão, e o reenvio do mesmo arquivo marca tudo como duplicado.
+O relatório de exemplo (3 pedidos, 161 caixas, R$ 11.784,50) foi lido com total de 100% de precisão, e o reenvio do mesmo arquivo marca tudo como duplicado. A importação é exclusivamente em PDF; a exportação dos relatórios continua em Excel.
 
-Fluxo: aba **Importar** → escolher o PDF → conferir a prévia → **Confirmar importação**. Pedidos importados contam automaticamente no dashboard do mês da data de emissão.
+Fluxo: aba **Importar relatórios** → escolher o PDF → conferir a prévia → **Confirmar importação**. Pedidos importados contam automaticamente no painel do mês da data de emissão.
 
 ## Regra de comissão
 

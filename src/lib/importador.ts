@@ -1,4 +1,3 @@
-import * as XLSX from "xlsx";
 import { parseDataBR, parseNumeroBR, normalizarTexto, chavePedido } from "@/lib/parse-utils";
 
 export type LinhaImportada = {
@@ -13,127 +12,6 @@ export type LinhaImportada = {
   observacoesInterna?: string | null;
   status?: string;
 };
-
-const PALAVRAS_CLIENTE = ["cliente", "empresa", "razão social", "razao social", "nome"];
-const PALAVRAS_PEDIDO = ["pedido", "nº pedido", "no pedido", "num. pedido", "nr pedido"];
-const PALAVRAS_PROPOSTA = ["proposta", "orçamento", "orcamento", "orç.", "budget"];
-const PALAVRAS_DATA = ["data", "emissão", "emissao", "dt"];
-const PALAVRAS_CAIXAS = ["caixa", "qtd", "quantidade", "vol", "volume", "unid"];
-const PALAVRAS_VALOR = ["valor", "total", "r$", "preço", "preco", "venda"];
-
-function corresponde(rotulo: string, palavras: string[]): boolean {
-  const r = rotulo.toLowerCase();
-  return palavras.some((p) => r.includes(p));
-}
-
-function indiceColunas(cabecalho: unknown[]) {
-  const idx: Record<string, number> = {
-    cliente: -1,
-    pedido: -1,
-    proposta: -1,
-    data: -1,
-    caixas: -1,
-    valor: -1,
-  };
-  cabecalho.forEach((celula, i) => {
-    const rotulo = normalizarTexto(celula).toLowerCase();
-    if (!rotulo) return;
-    if (idx.cliente < 0 && corresponde(rotulo, PALAVRAS_CLIENTE)) idx.cliente = i;
-    else if (idx.pedido < 0 && corresponde(rotulo, PALAVRAS_PEDIDO)) idx.pedido = i;
-    else if (idx.proposta < 0 && corresponde(rotulo, PALAVRAS_PROPOSTA)) idx.proposta = i;
-    else if (idx.data < 0 && corresponde(rotulo, PALAVRAS_DATA)) idx.data = i;
-    else if (idx.caixas < 0 && corresponde(rotulo, PALAVRAS_CAIXAS)) idx.caixas = i;
-    else if (idx.valor < 0 && corresponde(rotulo, PALAVRAS_VALOR)) idx.valor = i;
-  });
-  return idx;
-}
-
-export async function linhasDeExcel(buffer: Buffer): Promise<LinhaImportada[]> {
-  const wb = XLSX.read(buffer, { type: "buffer", cellDates: true });
-  const linhas: LinhaImportada[] = [];
-  for (const nome of wb.SheetNames) {
-    const aba = wb.Sheets[nome];
-    const matriz = XLSX.utils.sheet_to_json<unknown[]>(aba, { header: 1, raw: true, defval: null });
-    if (matriz.length === 0) continue;
-
-    let idx = indiceColunas([]);
-    let inicio = 0;
-    for (let i = 0; i < Math.min(matriz.length, 20); i++) {
-      const candidata = indiceColunas(matriz[i] ?? []);
-      const pontos = Object.values(candidata).filter((v) => v >= 0).length;
-      const pontosAtuais = Object.values(idx).filter((v) => v >= 0).length;
-      if (pontos > pontosAtuais) {
-        idx = candidata;
-        inicio = i + 1;
-      }
-    }
-
-    const temCabecalho = Object.values(idx).some((v) => v >= 0);
-    if (temCabecalho) {
-      for (let i = inicio; i < matriz.length; i++) {
-        const linha = linhaDeMatriz(matriz[i] ?? [], idx);
-        if (linha) linhas.push(linha);
-      }
-    } else {
-      for (const linhaBruta of matriz) {
-        const linha = linhaHeuristica(linhaBruta ?? []);
-        if (linha) linhas.push(linha);
-      }
-    }
-    if (linhas.length > 0) break;
-  }
-  return linhas;
-}
-
-function linhaDeMatriz(
-  linha: unknown[],
-  idx: Record<string, number>
-): LinhaImportada | null {
-  const pega = (campo: string): unknown => (idx[campo] >= 0 ? linha[idx[campo]] : null);
-  const cliente = normalizarTexto(pega("cliente"));
-  const numeroPedido = normalizarTexto(pega("pedido"));
-  const data = parseDataBR(pega("data"));
-  const qtdCaixas = parseNumeroBR(pega("caixas"));
-  const valor = parseNumeroBR(pega("valor"));
-  const proposta = normalizarTexto(pega("proposta")) || null;
-  if (!cliente && !numeroPedido) return null;
-  return {
-    cliente,
-    numeroPedido,
-    numeroProposta: proposta,
-    dataEmissao: data ? data.toISOString() : null,
-    qtdCaixas: qtdCaixas ?? 0,
-    valor: valor ?? 0,
-    duplicado: false,
-    aviso: avisoDe({ cliente, numeroPedido, data, qtdCaixas, valor }),
-  };
-}
-
-function linhaHeuristica(linha: unknown[]): LinhaImportada | null {
-  const textos = linha.map((c) => (c == null ? "" : String(c)));
-  const dataIdx = textos.findIndex((t) => parseDataBR(t) !== null && /\d{1,2}[\/\-.]\d{1,2}/.test(t));
-  const valorIdx = textos.findIndex((t) => /r\$|1\.|,\d{2}$/.test(t.toLowerCase()) && parseNumeroBR(t) !== null);
-  if (dataIdx < 0 || valorIdx < 0) return null;
-  const textosSemDataValor = textos.filter((_, i) => i !== dataIdx && i !== valorIdx);
-  const numeros = textosSemDataValor
-    .map((t) => ({ t, n: parseNumeroBR(t) }))
-    .filter((x) => x.n !== null && Number.isFinite(x.n as number));
-  numeros.sort((a, b) => Math.abs(b.n as number) - Math.abs(a.n as number));
-  const valor = parseNumeroBR(textos[valorIdx]) ?? 0;
-  const qtdCaixas = (numeros.find((x) => x.n !== null && Math.abs(x.n as number) <= 100000 && x.t !== textos[valorIdx])?.n as number) ?? 0;
-  const cliente = textosSemDataValor.find((t) => /[a-zA-ZÀ-Ÿ]{3,}/.test(t) && !/r\$/i.test(t)) ?? "";
-  const data = parseDataBR(textos[dataIdx]);
-  return {
-    cliente: normalizarTexto(cliente),
-    numeroPedido: "",
-    numeroProposta: null,
-    dataEmissao: data ? data.toISOString() : null,
-    qtdCaixas,
-    valor,
-    duplicado: false,
-    aviso: "Linha sem cabeçalho reconhecido — confira os dados",
-  };
-}
 
 function avisoDe(dados: {
   cliente: string;
@@ -356,17 +234,14 @@ export async function extrairLinhas(
 ): Promise<{ linhas: LinhaImportada[]; tipo: string; erro?: string }> {
   const nome = arquivo.nome.toLowerCase();
   const buffer = arquivo.buffer;
-  if (nome.endsWith(".xlsx") || nome.endsWith(".xls") || nome.endsWith(".csv")) {
-    return { linhas: await linhasDeExcel(buffer), tipo: "excel" };
+  if (!nome.endsWith(".pdf")) {
+    return { linhas: [], tipo: "desconhecido", erro: "Formato não suportado. Envie o relatório em PDF." };
   }
-  if (nome.endsWith(".pdf")) {
-    return { linhas: await linhasDePdf(buffer), tipo: "pdf" };
-  }
-  const éZip = buffer.length > 4 && buffer[0] === 0x50 && buffer[1] === 0x4b;
   const éPdf = buffer.slice(0, 5).toString("latin1") === "%PDF-";
-  if (éZip) return { linhas: await linhasDeExcel(buffer), tipo: "excel" };
-  if (éPdf) return { linhas: await linhasDePdf(buffer), tipo: "pdf" };
-  return { linhas: [], tipo: "desconhecido", erro: "Formato não suportado. Envie PDF, XLSX, XLS ou CSV." };
+  if (!éPdf) {
+    return { linhas: [], tipo: "desconhecido", erro: "O arquivo enviado não é um PDF válido." };
+  }
+  return { linhas: await linhasDePdf(buffer), tipo: "pdf" };
 }
 
 export async function marcarDuplicados(linhas: LinhaImportada[]): Promise<number> {
