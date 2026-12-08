@@ -31,7 +31,7 @@ function executarNode(scriptRelativo, args, aoSair, envExtra) {
 async function aguardarServidor(tentativas = 90) {
   for (let i = 0; i < tentativas; i++) {
     try {
-      const resposta = await fetch(`${URL_LOCAL}/api/metas`);
+      const resposta = await fetch(`${URL_LOCAL}/login`);
       if (resposta.ok) return true;
     } catch {
       // servidor ainda não subiu

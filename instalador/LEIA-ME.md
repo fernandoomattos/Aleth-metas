@@ -1,7 +1,7 @@
 # Instalador do Aleth MetaControl
 
 O GitHub não permite arquivos maiores que 100 MB em um repositório, por isso o
-instalador `Aleth-MetaControl-Install.exe` (207 MB) está dividido em 3 partes.
+instalador `Aleth-MetaControl-Install.exe` (217 MB) está dividido em 3 partes.
 
 ## Como montar o instalador no Windows
 

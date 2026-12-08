@@ -1,7 +1,7 @@
 {
   "name": "sanpack-comercial",
   "productName": "Aleth Metas",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "main": "electron/main.js",
   "scripts": {
@@ -29,11 +29,13 @@
       "public/**",
       "prisma/schema.prisma",
       "prisma/dev.db",
-      "node_modules/**"
+      "node_modules/**",
+      "node_modules/.prisma/**",
+      "node_modules/@prisma/engines/**"
     ],
     "win": {
       "icon": "electron/icon.ico",
-      "signAndEditExecutable": false,
+      "signExecutable": false,
       "target": [
         {
           "target": "nsis",
