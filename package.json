@@ -1,0 +1,79 @@
+{
+  "name": "sanpack-comercial",
+  "productName": "Aleth Meta Controll",
+  "version": "1.2.0",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start -H 127.0.0.1",
+    "desktop": "electron .",
+    "app": "npm run build && npm run desktop",
+    "dist": "npm run build && electron-builder --win nsis --x64",
+    "postinstall": "prisma generate",
+    "db:push": "prisma db push"
+  },
+  "build": {
+    "appId": "com.mattostech.alethmetacontroll",
+    "productName": "Aleth Meta Controll",
+    "asar": false,
+    "directories": {
+      "output": "dist-instalador"
+    },
+    "files": [
+      "electron/**",
+      "package.json",
+      "next.config.mjs",
+      ".next/**",
+      "public/**",
+      "prisma/schema.prisma",
+      "prisma/dev.db",
+      "node_modules/**",
+      "node_modules/.prisma/**",
+      "node_modules/@prisma/engines/**"
+    ],
+    "win": {
+      "icon": "electron/icon.ico",
+      "signExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Aleth-MetaControl-Install.${ext}",
+      "installerIcon": "electron/icon.ico",
+      "uninstallerIcon": "electron/icon.ico",
+      "createDesktopShortcut": "always",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "jspdf": "^4.2.1",
+    "next": "^14.2.15",
+    "pdf-parse": "1.1.1",
+    "pdfjs-dist": "^4.10.38",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^2.13.3",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.16.11",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "prisma": "^5.22.0",
+    "typescript": "^5.6.3"
+  }
+}
